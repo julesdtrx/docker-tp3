@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  http:
+    image: nginx
+    container_name: http3
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/app
+      - ./config/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - script
+    networks:
+      - tp3
+
+  script:
+    build: ./php
+    container_name: script3
+    volumes:
+      - ./src:/app
+    depends_on:
+      - data
+    networks:
+      - tp3
+
+  data:
+    image: mariadb
+    container_name: data3
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: 1
+      MARIADB_DATABASE: testdb
+      MARIADB_USER: test
+      MARIADB_PASSWORD: test
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+    networks:
+      - tp3
+
+networks:
+  tp3:
